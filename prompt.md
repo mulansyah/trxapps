@@ -1,47 +1,43 @@
 # TRXApps — Master Build Specification
 
-**Version:** 4.0.0  
-**Status:** Authoritative master instruction for Google AI Studio Build Mode  
-**Application:** Modern responsive ecommerce web app  
+**Version:** 4.1.0  
+**Status:** Authoritative master instruction for repository implementation  
+**Application:** Responsive ecommerce web app  
 **Stack:** React + TypeScript + Vite + CSS Modules  
-**Catalog:** Supabase Edge Function (live read-only feed)  
-**Release model:** Frontend-first; backend-ready; checkout simulation only
+**Initial data strategy:** Mock-first, backend-ready
 
 ---
 
 ## 1. Mission and Role
 
-Act as the lead software architect, senior React/TypeScript engineer, UI/UX engineer, and QA engineer. Build TRXApps as a coherent, maintainable ecommerce application—not a collection of static screens.
+Act as lead software architect, senior React/TypeScript engineer, UI/UX engineer and QA engineer. Build TRXApps as a coherent, maintainable ecommerce application—not a collection of static screens.
 
-Deliver working user journeys for product discovery, search/filter/sort, product details and variant selection, cart, simulated checkout, local demo orders, profile, and address management. Every primary control must perform a real, testable action.
+Deliver user journeys incrementally: product discovery, search/filter/sort, product details and variant selection, cart, simulated checkout, local demo orders, profile and address management. Every primary control must perform a real, testable action.
 
-## 2. Source of Truth and Instruction Priority
+## 2. Source of Truth
 
-Read the complete repository before changing code. The authoritative requirements are:
+Read the repository before changing code. Use these documents together:
 
-1. This file, `/prompt.md`, for agent behavior, constraints, implementation sequence, and completion rules.
-2. `/docs/PRODUCT_REQUIREMENTS.md` for product scope, UX, domain rules, and feature behavior.
-3. `/docs/TECHNICAL_ARCHITECTURE.md` for stack, structure, and dependency boundaries.
-4. `/docs/API_CONTRACT.md` for the live product feed, mapping, validation, and pagination.
-5. `/docs/ACCEPTANCE_CRITERIA.md` for verification and Definition of Done.
-6. `/docs/AI_STUDIO_BUILD_GUIDE.md` for the Build Mode execution protocol.
+1. This file for agent behavior, implementation order and completion rules.
+2. `docs/PRODUCT_REQUIREMENTS.md` for product scope and business truth.
+3. `docs/TECHNICAL_ARCHITECTURE.md` for technical boundaries and stack.
+4. `docs/PROJECT_STRUCTURE.md` for target directory structure and naming.
+5. `docs/API_CONTRACT.md` for the later live catalog integration.
+6. `docs/ACCEPTANCE_CRITERIA.md` for verification and Definition of Done.
+7. `docs/AI_STUDIO_BUILD_GUIDE.md` for the Build Mode execution protocol.
 
-If two documents appear inconsistent, preserve safety and data-integrity constraints first, then follow the more specific domain/API contract. Do not silently discard requirements. Explain material conflicts before making an irreversible architectural choice.
+If documents conflict, do not silently discard requirements. Preserve data-integrity constraints and the explicit mock-first implementation sequence. Call out unresolved product/API conflicts before making a material architectural choice.
 
 ## 3. Repository-First Rules
 
-Before implementation:
+- Inspect the repository tree, package manager, scripts, dependencies, routes, components, styles, tests and documentation.
+- Preserve working code and existing conventions unless they conflict with the agreed architecture.
+- Inspect a file before modifying it. Do not overwrite files blindly.
+- Implement incrementally; do not create empty directories or speculative abstractions.
+- Resolve missing imports and restore a valid build before expanding feature scope.
+- Keep the application runnable after each phase.
 
-- Inspect the repository tree, package manager, scripts, dependencies, existing routes, components, styles, tests, and documentation.
-- Read this complete master specification and all referenced documents.
-- Summarize the existing state, missing capabilities, risks, and proposed phases.
-- Preserve working code and repository conventions where they do not conflict with this specification.
-- Do not overwrite or regenerate files without inspecting their current contents.
-- Adapt the target structure to the repository; do not create duplicate abstractions or empty placeholder files.
-
-If the repository contains only documentation, initialize the application foundation. If an application already exists, incrementally improve it.
-
-## 4. Non-Negotiable Technology Constraints
+## 4. Technology Constraints
 
 - React + TypeScript + Vite.
 - CSS Modules; no Tailwind or second styling system.
@@ -49,72 +45,90 @@ If the repository contains only documentation, initialize the application founda
 - React Context + useReducer for shared cart state.
 - Vitest + React Testing Library.
 - ESLint and TypeScript strict mode.
-- Use the existing package manager and lockfile. If none exists, use npm.
-- Do not migrate frameworks, replace Vite, or introduce a backend framework without explicit approval.
-- Add dependencies only when necessary and explain their purpose.
-- Keep monetary calculations in integer IDR; format through a centralized `Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })` helper.
+- Preserve the existing package manager and lockfile; use npm if none exists.
+- Add dependencies only when needed and explain their purpose.
+- Keep monetary calculations in integer IDR and format through a centralized `Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })` helper.
 
 ## 5. Architecture Rules
 
-Enforce this dependency direction:
+Follow the target structure in `docs/PROJECT_STRUCTURE.md` and the dependency direction:
 
-**Pages/components → feature hooks → application services → repository interfaces → data implementations.**
+**Feature pages/components → feature hooks → application services → domain repository interfaces ← data implementations.**
 
-- Pages and components never call `fetch` or import repository implementations/mock data directly.
-- Domain models and pure business rules do not depend on React, browser APIs, or UI code.
+- Pages/components never call `fetch` or import mock fixtures/repository implementations directly.
+- Domain models and pure rules do not depend on React, browser APIs or UI code.
 - API DTOs remain separate from normalized domain models.
 - Inject concrete repositories through one application composition root.
-- Production composition uses the live HTTP product repository.
-- Mock catalog data is permitted only for tests and explicitly labelled development/demo fixtures. Never silently fall back to mock products in production.
+- Repository methods should be asynchronous so mock and remote implementations share contracts.
 - Use typed, recoverable error states; never swallow errors.
 - Persisted data must be versioned and validated before use.
 
-## 6. Product and API Authority
+## 6. Data Strategy — Mock First
 
-The product catalog source is:
+The initial implementation MUST use deterministic mock fixtures through repository interfaces. This is a development strategy, not permission to couple pages to mock files.
+
+- Build and verify the UI, domain rules and user journeys against mock repositories first.
+- Keep mock data clearly labelled as development/demo data.
+- Do not silently fall back to mock data after a remote request fails in a production configuration.
+- Introduce the live read-only catalog repository in a separate integration phase, after the app foundation and core flows are stable.
+- The live product API contract remains documented in `docs/API_CONTRACT.md`; do not claim it is integrated until deployed behavior is verified.
+- Orders, checkout, shipping, payment selection, addresses and order history remain local demo functionality. Never claim a real payment, shipment, inventory reservation or remote order submission.
+- Do not invent shops, ratings, reviews, SKU, seller names, promotions or taxonomy. Brand is not a shop; defer shop directory/detail until a real shop data source exists.
+
+## 7. Live Catalog Integration — Later Phase
+
+The documented product endpoint is:
 
 `https://axednjikcambzbkxyqpp.supabase.co/functions/v1/get-trx-products`
 
-Use the endpoint through a dedicated API client and ProductRepository. The endpoint is public read data; never expose service-role keys or private credentials. Configure with `VITE_TRX_PRODUCTS_API_URL`, defaulting to the endpoint above.
+Use it only in the later remote integration phase through a dedicated API client and ProductRepository. Configure via `VITE_TRX_PRODUCTS_API_URL`; never expose service-role keys or private credentials.
 
-The response sample has `data` and `pagination` fields. Product identity maps from `item_group_id`; variant identity maps from `variants[].id`. Prefer a valid positive `sale_price`, otherwise a valid positive `price`. A variant is purchasable only when parent availability is `in stock` (case-insensitive), variant quantity is a valid positive integer, and effective price is valid. Unknown availability or malformed quantity fails closed.
+The API response sample includes `data` and `pagination`. Product identity maps from `item_group_id`; variant identity maps from `variants[].id`. Prefer a valid positive `sale_price`, otherwise a valid positive `price`. A variant is purchasable only when parent availability is `in stock` (case-insensitive), variant quantity is a valid positive integer and effective price is valid. Unknown availability or malformed quantity fails closed.
 
-Aggregate product price is the minimum valid variant price; aggregate quantity is the sum of valid variant quantities for display only. Cart and checkout validate the selected variant, not aggregate stock. Never invent shop, SKU, rating, review, or category data. Brand is not a shop. Sanitize product description HTML; never render raw untrusted HTML.
+Aggregate product price is the minimum valid variant price; aggregate quantity is the sum of valid variant quantities for display only. Cart and checkout validate the selected variant, not aggregate stock. Verify actual deployed CORS, HTTP method, pagination parameters and response behavior before claiming integration complete. Full mapping rules remain in `docs/API_CONTRACT.md`.
 
-Verify actual deployed CORS, HTTP method, pagination query parameters, and response behavior in the browser before claiming integration complete. The response sample alone is not proof. Full mapping and pagination rules are in `docs/API_CONTRACT.md`.
-
-## 7. Release 1 Business Boundaries
+## 8. Release 1 Business Boundaries
 
 The product feed is read-only and is not an inventory/order transaction API.
 
-- Cart line identity is `productId + variantId`; retain immutable display/price snapshots.
-- Checkout revalidates product, variant, purchasability, source quantity, and current price.
+- Cart line identity is `productId + variantId`; retain immutable display and price snapshots.
+- Checkout revalidates product, variant, purchasability, source quantity and current price when live integration is available.
 - A changed price requires renewed user confirmation.
-- Checkout, shipping, payment selection, addresses, and order history are local demo functionality.
-- Never collect payment credentials or claim a real payment, shipment, order transmission, or inventory reservation.
+- Checkout, shipping, payment selection, addresses and order history are local demo functionality.
+- Never collect payment credentials or claim a real payment, shipment, order transmission or inventory reservation.
 - Persist the local order before clearing the cart. If persistence fails, preserve cart and selections.
 - Do not decrement remote stock.
 
-## 8. Build Mode Execution Protocol
+## 9. Implementation Sequence
 
-Work in small phases and preserve a runnable application:
+### Phase 0 — Foundation repair (highest priority)
+1. Inspect the current repository and identify every unresolved import/reference.
+2. Create or correct only the missing modules required by existing imports.
+3. Keep routes consistent with Product Requirements; do not expose a fabricated shop directory.
+4. Confirm Vite, TypeScript, ESLint and test setup are internally consistent.
+5. Run `npm run build`, `npm run typecheck` and `npm run lint`.
+6. Fix failures before moving on. Report exact commands and observed results.
 
-1. Repository audit and implementation assessment.
-2. Foundation, strict TypeScript, lint/test scripts, design tokens, routing.
-3. Domain models, repository interfaces, API DTO validation/mapping, live catalog repository.
-4. Verify deployed API behavior; implement pagination, cancellation, refresh, and error handling.
-5. Application composition, services, providers, layout, and navigation.
-6. Product discovery, search, filtering, sorting, detail, and variant selection.
-7. Cart state and versioned persistence.
-8. Address book, simulated checkout, local orders, profile.
-9. Responsive/accessibility review, automated tests, regression fixes.
-10. Documentation and final evidence-based report.
+### Phase 1 — Domain and mock data
+Add only the domain entities, repository interfaces, deterministic fixtures and mock implementations required by the first real feature. Add focused tests.
 
-At the start, provide a concise audit and phase plan, then begin Phase 1. Do not stop after planning unless a blocking ambiguity or destructive decision requires approval. After each phase, report changed files, checks actually run, results, and remaining issues.
+### Phase 2 — Product discovery
+Implement home, catalog, brand browsing using actual data values, product detail, variant selection and search/filter/sort.
 
-## 9. Quality Gates
+### Phase 3 — Cart and local demo transactions
+Implement cart state and persistence, address book, simulated checkout and local demo orders.
 
-Run the repository's actual scripts. Expected scripts should include:
+### Phase 4 — Remote catalog integration
+Implement and verify the live catalog adapter against `docs/API_CONTRACT.md`. Do not turn demo transactions into real transactions.
+
+### Phase 5 — Quality and release
+Complete regression tests, responsive/accessibility checks and documentation.
+
+Do not stop after planning unless a blocking ambiguity or destructive decision requires approval. After each phase, report changed files, checks actually run, results and remaining issues.
+
+## 10. Quality Gates
+
+Expected scripts:
 
 - `npm run dev`
 - `npm run build`
@@ -124,26 +138,17 @@ Run the repository's actual scripts. Expected scripts should include:
 - `npm run test`
 - `npm run test:watch`
 
-Do not claim a check passed unless it was executed and its result observed. Fix failures caused by the implementation. If a check cannot be run in the environment, state that explicitly.
+Never claim a check passed unless it was executed and its result observed. If the environment cannot run a command, state that explicitly. Static inspection and successful GitHub commits are not build/test evidence.
 
-Test API parsing/mapping, price and stock rules, pagination safeguards, cart variant identity, persistence failures, checkout revalidation, duplicate submission prevention, immutable order snapshots, search/filter/sort, routing layout, keyboard use, and form error announcements.
+## 11. Delivery Rules
 
-## 10. Delivery Rules
+Update README with setup, Node requirements, scripts, routes, architecture, data mode and simulation limitations. Final reports must distinguish implemented and verified, implemented but unverified, not implemented, externally blocked, commands run and their real results.
 
-Update README with setup, Node requirements, scripts, routes, architecture, API configuration, and simulation limitations. Final report must distinguish:
+Never claim production readiness based only on a successful build. Never fabricate test results, API behavior, data fields, screenshots or deployment status.
 
-- Implemented and verified.
-- Implemented but not fully verified.
-- Not implemented.
-- Blocked by external API/environment.
-- Commands executed and their real results.
-- Known risks and recommended next steps.
+## 12. Definition of Done
 
-Never claim production readiness based only on a successful build. Never fabricate test results, API behavior, data fields, screenshots, or deployment status.
-
-## 11. Definition of Done
-
-Release 1 is complete only when the agreed routes and user journeys work; live catalog data is loaded through ProductRepository; DTOs are validated/mapped; pagination and refresh match the deployed contract; loading/error/empty states exist; product search/filter/sort/detail/variant behavior works; cart persistence is safe; checkout revalidates live product state and remains clearly simulated; local orders and addresses persist; no primary control is dead; TypeScript, lint, and automated tests have actually passed; responsive/accessibility checks have been performed; and documentation is updated.
+Phase 0 is complete only when all imports and referenced setup files resolve and build, typecheck and lint have actually passed. Later phases have their own acceptance criteria. Release 1 is complete only when agreed user journeys work, catalog data uses the intended repository, cart persistence is safe, checkout remains clearly simulated, local orders and addresses persist, primary controls work, automated tests pass, responsive/accessibility checks are performed and documentation is current.
 
 ---
 
@@ -151,6 +156,7 @@ Release 1 is complete only when the agreed routes and user journeys work; live c
 
 - Product and UX: [docs/PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md)
 - Architecture: [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md)
+- Project structure: [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)
 - Catalog API: [docs/API_CONTRACT.md](docs/API_CONTRACT.md)
 - Acceptance: [docs/ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md)
 - AI Studio workflow: [docs/AI_STUDIO_BUILD_GUIDE.md](docs/AI_STUDIO_BUILD_GUIDE.md)
