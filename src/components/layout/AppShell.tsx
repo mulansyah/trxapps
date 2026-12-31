@@ -1,12 +1,11 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { House, Store, UserRound } from 'lucide-react';
+import { House, UserRound } from 'lucide-react';
 import { AppLayout } from './AppLayout';
 import { MainContent } from './MainContent';
 import styles from './AppShell.module.css';
 
 const navigation = [
   { to: '/', label: 'Home', Icon: House, end: true },
-  { to: '/shops', label: 'Shops', Icon: Store, end: false },
   { to: '/profile', label: 'Profile', Icon: UserRound, end: false },
 ];
 

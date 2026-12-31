@@ -1,7 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
 import { HomePage } from '../features/home/HomePage';
-import { ShopsPage } from '../features/shops/ShopsPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { CartPage } from '../features/cart/CartPage';
 import { ProductDetailPage } from '../features/product-detail/ProductDetailPage';
@@ -14,7 +13,6 @@ export const router = createBrowserRouter([
     element: <AppShell />,
     children: [
       { path: '/', element: <HomePage /> },
-      { path: '/shops', element: <ShopsPage /> },
       { path: '/profile', element: <ProfilePage /> },
     ],
   },
